@@ -97,7 +97,10 @@ export function App({
 
   function applyChange(change: CatalogChange) {
     generation.current += 1;
-    setListState("ready");
+    if (reference && listState !== "ready") {
+      retryRead();
+      return;
+    }
     setProducts((items) => {
       if (change.type === "deleted")
         return items.filter((item) => item.id !== change.id);

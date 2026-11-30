@@ -250,3 +250,107 @@ test("reconciles lost create and delete responses without replaying mutations", 
   ).toBeVisible();
   expect(writes).toBe(2);
 });
+
+function deferredRead() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+for (const action of ["editar", "eliminar"] as const) {
+  test(`replaces an unfinished catalog read after ${action} without restoring stale products`, async ({
+    page,
+    request,
+    reference,
+  }) => {
+    const endpoint = reference.apiUrl + api;
+    for (const title of ["Taza original", "Producto existente"]) {
+      const created = await request.post(endpoint, {
+        data: { ...draft, title },
+      });
+      expect(created.status()).toBe(201);
+    }
+
+    const stale = await request.get(endpoint);
+    expect(stale.ok()).toBeTruthy();
+    const staleProducts = await stale.json();
+    const releaseStale = deferredRead();
+    const releaseFresh = deferredRead();
+    const initialReads = deferredRead();
+    const freshRead = deferredRead();
+    let count = 0;
+    await page.route(`**${api}`, async (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      const read = ++count;
+      // StrictMode runs each mount effect twice, with the editor's effect
+      // before the surrounding App's effect in each pass.
+      if (read <= 4) {
+        if (read % 2 === 1) return route.continue();
+        if (read === 4) initialReads.resolve();
+        await releaseStale.promise;
+        return route.fulfill({
+          json: staleProducts,
+          headers: { "X-Test-Catalog-Read": String(read) },
+        });
+      }
+      freshRead.resolve();
+      await releaseFresh.promise;
+      return route.continue();
+    });
+
+    try {
+      await admin(page, reference.url);
+      await initialReads.promise;
+      const grid = page.getByRole("region", { name: "standard" });
+      await expect(page.getByText("Cargando catálogo…")).toBeVisible();
+
+      if (action === "editar") {
+        await page
+          .getByRole("button", { name: "Editar Taza original" })
+          .click();
+        const form = page.getByRole("dialog", { name: "Editar producto" });
+        await form.getByLabel("Título").fill("Taza editada");
+        await form
+          .getByRole("button", { name: "Guardar", exact: true })
+          .click();
+        await expect(page.getByText("Producto guardado.")).toBeVisible();
+      } else {
+        await page
+          .getByRole("button", { name: "Eliminar Taza original" })
+          .click();
+        const dialog = page.getByRole("dialog", {
+          name: "¿Eliminar producto?",
+        });
+        await dialog.getByRole("button", { name: "Eliminar producto" }).click();
+        await expect(page.getByText("Producto eliminado.")).toBeVisible();
+      }
+
+      await expect(page.getByText("Cargando catálogo…")).toBeVisible();
+      await expect(grid).toHaveCount(0);
+      await freshRead.promise;
+      releaseFresh.resolve();
+      const expected =
+        action === "editar"
+          ? ["Taza editada", "Producto existente"]
+          : ["Producto existente"];
+      const titles = grid.getByRole("heading", { level: 3 });
+      await expect(titles).toHaveText(expected);
+
+      const oldRead = page.waitForResponse(
+        (response) =>
+          response.url().endsWith(api) &&
+          response.request().method() === "GET" &&
+          response.headers()["x-test-catalog-read"] === "4",
+      );
+      releaseStale.resolve();
+      await (await oldRead).finished();
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+      await expect(titles).toHaveText(expected);
+    } finally {
+      releaseStale.resolve();
+      releaseFresh.resolve();
+    }
+  });
+}
