@@ -2,7 +2,7 @@
 
 Infraestructura inicial y playground mínimo de `@zircon-labs/primitives`.
 
-Consultá los [contratos de productos, precios e imágenes](docs/contracts.md) para integrar un backend propio.
+Consultá el [roadmap por bloques](docs/ROADMAP.md) para seguir el desarrollo y los [contratos de productos, precios e imágenes](docs/contracts.md) para integrar un backend propio.
 
 ## Desarrollo en WSL
 
