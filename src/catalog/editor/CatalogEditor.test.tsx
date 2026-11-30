@@ -179,3 +179,50 @@ test("shows loading, a retryable list failure, and the empty state; retries a co
     price: { currency: "ARS", amountMinor: 0 },
   } satisfies ProductDraft);
 });
+
+test("reconciles a deletion when its response is lost and the retry reports NOT_FOUND", async () => {
+  const repository = makeRepository();
+  const productIds = new Set([current.id]);
+  const remove = vi
+    .spyOn(repository, "deleteProduct")
+    .mockImplementation(async (id) => {
+      if (!productIds.delete(id)) {
+        return { ok: false, error: { code: "NOT_FOUND" } };
+      }
+      throw new Error("Deletion response lost");
+    });
+  const changed = vi.fn();
+  render(
+    <CatalogEditor
+      repository={repository}
+      currencyOptions={["ARS"]}
+      defaultCurrency="ARS"
+      onChange={changed}
+    />,
+  );
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Eliminar Original" }),
+  );
+  const dialog = within(
+    screen.getByRole("dialog", { name: "¿Eliminar producto?" }),
+  );
+  const confirm = dialog.getByRole("button", { name: "Eliminar producto" });
+  fireEvent.click(confirm);
+  await dialog.findByRole("alert");
+
+  expect(productIds.has(current.id)).toBe(false);
+  expect(screen.getByRole("listitem")).toHaveTextContent(current.title);
+  expect(changed).not.toHaveBeenCalled();
+
+  fireEvent.click(confirm);
+  await screen.findByText("Producto eliminado.");
+
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+  expect(remove.mock.calls).toEqual([[current.id], [current.id]]);
+  expect(changed).toHaveBeenCalledExactlyOnceWith({
+    type: "deleted",
+    id: current.id,
+  });
+});

@@ -68,7 +68,7 @@ export function CatalogEditor(props: CatalogEditorProps) {
     setDeleteError("");
     try {
       const result = await request(() => repository.deleteProduct(deleting.id));
-      if (!result.ok) {
+      if (!result.ok && result.error.code !== "NOT_FOUND") {
         setDeleteError(
           result.error.message ??
             "No se pudo eliminar el producto. Podés reintentar.",
