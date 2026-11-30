@@ -51,3 +51,25 @@ Usá `className` o `style` en la tarjeta o en la grilla. Las variables CSS
 `--catalog-grid-gap`, `--catalog-column-min`, `--catalog-image-ratio`,
 `--catalog-card-padding`, `--catalog-title-size` y `--catalog-price-color`
 permiten ajustar la composición y se pueden heredar desde un contenedor.
+
+## Editor de catálogo
+
+Abrí **Administrar catálogo** en el playground. La demo comparte los productos
+confirmados con la grilla y el detalle durante la navegación en la misma página.
+Una recarga restaura los datos de ejemplo. En **Simular demoras y errores** se
+pueden reproducir fallas de subida, guardado, alta sin confirmación y conflicto.
+
+Usá `CatalogEditor` desde `src/catalog/editor` con un `CatalogRepository`,
+`currencyOptions`, `defaultCurrency` y, para seleccionar archivos, un
+`CatalogImageUploader`. `onChange` informa altas, ediciones y borrados
+confirmados. `onListRefresh` entrega la lista recuperada al revisar un alta
+incierta. `resolveImageSrc` permite resolver la referencia para mostrarla sin
+alterar el valor guardado.
+
+Un alta que devuelve `UNAVAILABLE` o pierde la respuesta se trata como
+incierta. El editor solicita revisar una lista actualizada y exige una decisión
+explícita antes de volver a crear. Si el backend confirma que rechazó el alta,
+debe devolver el código de rechazo correspondiente de B01. En caso de conflicto
+de edición, el editor conserva el borrador, consulta la versión actual y exige
+una acción explícita para volver a intentar la escritura. El repositorio sigue
+siendo responsable de detectar conflictos.

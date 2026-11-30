@@ -1,15 +1,19 @@
 import type { CatalogPrice } from "./contracts";
 
+export function currencyFormatter(currency: string, locale?: string) {
+  return new Intl.NumberFormat(locale, { style: "currency", currency });
+}
+
+export function currencyPrecision(formatter: Intl.NumberFormat) {
+  return formatter.resolvedOptions().maximumFractionDigits ?? 2;
+}
+
 export function formatCatalogPrice(
   { amountMinor, currency }: CatalogPrice,
   locale?: string,
 ): string {
-  const formatter = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-  });
-  const { maximumFractionDigits } = formatter.resolvedOptions();
+  const formatter = currencyFormatter(currency, locale);
   return formatter.format(
-    `${amountMinor}e-${maximumFractionDigits}` as `${number}`,
+    `${amountMinor}e-${currencyPrecision(formatter)}` as `${number}`,
   );
 }

@@ -20,6 +20,7 @@ Cada bloque puede requerir una o varias PRs. Usá el identificador del bloque en
 
 - **Alcance.** Implementar `ProductCard` y `ProductGrid` con variantes `basic`, `standard` y `advanced`, personalizables con props y variables CSS. Con una URL de detalle configurada por la aplicación, la foto y el título abren el producto. El enlace «Ver más» es opcional.
 - **Aceptación.** El playground muestra las tres variantes en móvil y escritorio y permite abrir el detalle con toque, clic y teclado. La vista previa de Vercel permite revisar la grilla y una URL directa de detalle.
+- **Estado.** Completado en la [PR #3](https://github.com/GeorgeValle/zircon-catalog/pull/3).
 
 ## B03 · Editor de catálogo
 
