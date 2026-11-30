@@ -1,2 +1,6 @@
+packages:
+  - examples/reference-server
+
 allowBuilds:
   esbuild: true
+  sharp: false

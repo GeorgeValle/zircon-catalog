@@ -14,18 +14,24 @@ import { formatCatalogPrice } from "../format-price";
 import { editableAmount, parseAmount } from "./price";
 import { request } from "./request";
 import { Confirm } from "./Confirm";
-import type { CatalogEditorProps, CatalogChange } from "./types";
+import type {
+  CatalogEditorProps,
+  CatalogChange,
+  PreparedProduct,
+} from "./types";
 import styles from "./editor.module.css";
 
 type Recovery =
   | { kind: "create"; products?: readonly CatalogProduct[] }
-  | { kind: "edit"; current?: CatalogProduct };
+  | { kind: "edit"; current?: CatalogProduct; prepared?: PreparedProduct };
 
 type PhotoMode = "keep" | "link" | "file" | "remove";
 
 export function ProductForm({
   product,
   repository,
+  prepareProduct,
+  prepared,
   imageUploader,
   currencyOptions,
   defaultCurrency,
@@ -36,6 +42,7 @@ export function ProductForm({
   onRefreshed,
 }: CatalogEditorProps & {
   product?: CatalogProduct;
+  prepared?: PreparedProduct;
   onSaved: (
     change: Extract<CatalogChange, { product: CatalogProduct }>,
   ) => void;
@@ -67,6 +74,7 @@ export function ProductForm({
   const [discard, setDiscard] = useState(false);
   const [progress, setProgress] = useState("");
   const locked = useRef(false);
+  const updateTarget = useRef(prepared);
   const titleInput = useRef<HTMLInputElement>(null);
   const descriptionInput = useRef<HTMLTextAreaElement>(null);
   const amountInput = useRef<HTMLInputElement>(null);
@@ -167,6 +175,8 @@ export function ProductForm({
       return;
     }
     locked.current = true;
+    if (reviewed && recovery?.kind === "edit" && recovery.prepared)
+      updateTarget.current = recovery.prepared;
     setError(undefined);
     setRecovery(undefined);
     try {
@@ -205,7 +215,8 @@ export function ProductForm({
       setProgress("Guardando producto…");
       const result = await request(() =>
         product
-          ? repository.updateProduct(product.id, input)
+          ? (updateTarget.current?.update(input) ??
+            repository.updateProduct(product.id, input))
           : repository.createProduct(input),
       );
       if (result.ok) {
@@ -254,6 +265,22 @@ export function ProductForm({
             "No se pudo actualizar la lista. Reintentá la consulta.",
           );
       } else if (product) {
+        if (prepareProduct) {
+          const result = await request(() => prepareProduct(product.id));
+          if (result.ok) {
+            setRecovery({
+              kind: "edit",
+              current: result.value.product,
+              prepared: result.value,
+            });
+            setError(undefined);
+          } else
+            backendError(
+              result.error,
+              "No se pudo consultar la versión vigente.",
+            );
+          return;
+        }
         const result = await request(() => repository.getProduct(product.id));
         if (result.ok) {
           setRecovery({ kind: "edit", current: result.value });

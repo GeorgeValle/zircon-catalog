@@ -5,17 +5,35 @@ import { formatCatalogPrice } from "../format-price";
 import { Confirm } from "./Confirm";
 import { ProductForm } from "./ProductForm";
 import { request } from "./request";
-import type { CatalogChange, CatalogEditorProps } from "./types";
+import type {
+  CatalogChange,
+  CatalogEditorProps,
+  PreparedProduct,
+} from "./types";
 import styles from "./editor.module.css";
 
 export function CatalogEditor(props: CatalogEditorProps) {
-  const { repository, resolveImageSrc, locale, onChange, onListRefresh } =
-    props;
+  const {
+    repository,
+    prepareProduct,
+    resolveImageSrc,
+    locale,
+    onChange,
+    onListRefresh,
+  } = props;
   const [products, setProducts] = useState<readonly CatalogProduct[]>();
   const [listError, setListError] = useState("");
   const [reload, setReload] = useState(0);
-  const [form, setForm] = useState<{ product?: CatalogProduct }>();
-  const [deleting, setDeleting] = useState<CatalogProduct>();
+  const [form, setForm] = useState<{
+    product?: CatalogProduct;
+    prepared?: PreparedProduct;
+  }>();
+  const [deleting, setDeleting] = useState<{
+    product: CatalogProduct;
+    prepared?: PreparedProduct;
+  }>();
+  const [preparing, setPreparing] = useState(false);
+  const [deleteReview, setDeleteReview] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -61,23 +79,100 @@ export function CatalogEditor(props: CatalogEditorProps) {
     onChange?.(change);
   }
 
-  async function remove() {
+  function finishDelete(id: string) {
+    setDeleting(undefined);
+    applyChange({ type: "deleted", id });
+    requestAnimationFrame(() => newButton.current?.focus());
+  }
+
+  async function openProduct(
+    product: CatalogProduct,
+    action: "edit" | "delete",
+  ) {
+    if (locked.current) return;
+    setNotice("");
+    setDeleteError("");
+    setDeleteReview(false);
+    let selected = {
+      product,
+      prepared: undefined as PreparedProduct | undefined,
+    };
+    if (prepareProduct) {
+      locked.current = true;
+      setPreparing(true);
+      try {
+        const result = await request(() => prepareProduct(product.id));
+        if (!result.ok) {
+          setNotice(
+            result.error.message ??
+              "No se pudo consultar el producto. Podés reintentar.",
+          );
+          return;
+        }
+        selected = { product: result.value.product, prepared: result.value };
+      } finally {
+        locked.current = false;
+        setPreparing(false);
+      }
+    }
+    if (action === "edit") setForm(selected);
+    else setDeleting(selected);
+  }
+
+  async function remove(review = false) {
     if (!deleting || locked.current) return;
     locked.current = true;
     setBusy(true);
     setDeleteError("");
+    const id = deleting.product.id;
     try {
-      const result = await request(() => repository.deleteProduct(deleting.id));
-      if (!result.ok && result.error.code !== "NOT_FOUND") {
+      if (review) {
+        const prepare = prepareProduct;
+        const result = await request<NonNullable<typeof deleting>>(async () => {
+          if (prepare) {
+            const current = await prepare(id);
+            return current.ok
+              ? {
+                  ok: true as const,
+                  value: {
+                    product: current.value.product,
+                    prepared: current.value,
+                  },
+                }
+              : current;
+          }
+          const current = await repository.getProduct(id);
+          return current.ok
+            ? { ok: true as const, value: { product: current.value } }
+            : current;
+        });
+        if (result.ok) {
+          setDeleting(result.value);
+          setDeleteReview(false);
+        } else if (result.error.code === "NOT_FOUND") finishDelete(id);
+        else
+          setDeleteError(
+            "No se pudo comprobar el borrado. Reintentá la consulta.",
+          );
+        return;
+      }
+      const result = await request(
+        () => deleting.prepared?.remove() ?? repository.deleteProduct(id),
+      );
+      if (result.ok || result.error.code === "NOT_FOUND") finishDelete(id);
+      else if (
+        result.error.code === "CONFLICT" ||
+        result.error.code === "UNAVAILABLE"
+      ) {
+        setDeleteReview(true);
+        setDeleteError(
+          "Comprobá el estado del producto antes de volver a eliminarlo.",
+        );
+      } else
         setDeleteError(
           result.error.message ??
             "No se pudo eliminar el producto. Podés reintentar.",
         );
-        return;
-      }
-      setDeleting(undefined);
-      applyChange({ type: "deleted", id: deleting.id });
-      requestAnimationFrame(() => newButton.current?.focus());
     } finally {
       locked.current = false;
       setBusy(false);
@@ -94,7 +189,7 @@ export function CatalogEditor(props: CatalogEditorProps) {
             opener.current = event.currentTarget;
             setForm({});
           }}
-          disabled={!products}
+          disabled={!products || preparing}
         >
           Nuevo producto
         </Button>
@@ -138,7 +233,7 @@ export function CatalogEditor(props: CatalogEditorProps) {
                 aria-label={`Editar ${product.title}`}
                 onClick={(event) => {
                   opener.current = event.currentTarget;
-                  setForm({ product });
+                  void openProduct(product, "edit");
                 }}
               >
                 Editar
@@ -147,10 +242,7 @@ export function CatalogEditor(props: CatalogEditorProps) {
                 size="sm"
                 variant="ghost"
                 aria-label={`Eliminar ${product.title}`}
-                onClick={() => {
-                  setDeleteError("");
-                  setDeleting(product);
-                }}
+                onClick={() => void openProduct(product, "delete")}
               >
                 Eliminar
               </Button>
@@ -158,11 +250,12 @@ export function CatalogEditor(props: CatalogEditorProps) {
           ))}
         </ul>
       )}
-      <div role="status">{notice}</div>
+      <div role="status">{preparing ? "Consultando producto…" : notice}</div>
       {form && (
         <ProductForm
           {...props}
           product={form.product}
+          prepared={form.prepared}
           onClose={closeForm}
           onSaved={(change) => {
             applyChange(change);
@@ -179,11 +272,25 @@ export function CatalogEditor(props: CatalogEditorProps) {
           title="¿Eliminar producto?"
           action="Eliminar producto"
           busy={busy}
+          blocked={deleteReview}
           onCancel={() => setDeleting(undefined)}
           onConfirm={() => void remove()}
         >
-          <p>Se eliminará «{deleting.title}» del catálogo.</p>
-          {busy && <p role="status">Eliminando producto…</p>}
+          <p>Se eliminará «{deleting.product.title}» del catálogo.</p>
+          {busy && (
+            <p role="status">
+              {deleteReview ? "Consultando producto…" : "Eliminando producto…"}
+            </p>
+          )}
+          {deleteReview && (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => void remove(true)}
+            >
+              Comprobar estado
+            </Button>
+          )}
           {deleteError && (
             <p role="alert" className={styles.error}>
               {deleteError}

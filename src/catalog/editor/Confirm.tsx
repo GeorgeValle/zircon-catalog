@@ -7,6 +7,7 @@ export function Confirm({
   children,
   action,
   busy,
+  blocked,
   onCancel,
   onConfirm,
 }: {
@@ -14,6 +15,7 @@ export function Confirm({
   children: ReactNode;
   action: string;
   busy?: boolean;
+  blocked?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -53,7 +55,7 @@ export function Confirm({
         >
           Cancelar
         </Button>
-        <Button variant="danger" disabled={busy} onClick={onConfirm}>
+        <Button variant="danger" disabled={busy || blocked} onClick={onConfirm}>
           {action}
         </Button>
       </div>
