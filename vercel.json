@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/productos/:id", "destination": "/index.html" }]
+}

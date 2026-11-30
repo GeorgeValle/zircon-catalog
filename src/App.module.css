@@ -1,6 +1,42 @@
-.playground {
-  max-width: 42rem;
-  margin: 3rem auto;
-  padding: 0 1rem;
+.playground,
+.detail {
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 3rem);
   font-family: system-ui, sans-serif;
+  color: #203731;
+}
+
+.playground {
+  max-width: 80rem;
+}
+
+.playground h1 {
+  font-size: clamp(1.8rem, 5vw, 3.5rem);
+  letter-spacing: -0.04em;
+  margin-block: 0 2.25rem;
+}
+
+.playground section + section {
+  margin-block-start: 2.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid #d7e0da;
+}
+
+.playground section h2 {
+  font-size: 1.3rem;
+  margin-block: 0 1rem;
+}
+
+.detail {
+  max-width: 46rem;
+  --catalog-image-ratio: 4 / 3;
+  --catalog-title-size: 2rem;
+}
+
+.back {
+  display: inline-block;
+  margin-block-end: 1rem;
+  color: inherit;
+  text-underline-offset: 0.2em;
 }

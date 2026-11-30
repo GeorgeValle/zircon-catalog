@@ -14,7 +14,7 @@ Cada bloque puede requerir una o varias PRs. Usá el identificador del bloque en
 
 - **Alcance.** Definir el producto, el precio en unidades menores con moneda, las imágenes enlazadas y gestionadas, y las interfaces para consultar y administrar productos y subir fotos. El frontend integra estas interfaces mediante adaptadores de la aplicación.
 - **Aceptación.** Hay validación y pruebas del modelo, además de ejemplos para usar rutas locales, una base de datos o un hosting de imágenes.
-- **Estado.** En revisión en la [PR #2](https://github.com/GeorgeValle/zircon-catalog/pull/2). Ver [contratos públicos](contracts.md).
+- **Estado.** Completado en la [PR #2](https://github.com/GeorgeValle/zircon-catalog/pull/2). Ver [contratos públicos](contracts.md).
 
 ## B02 · Catálogo público
 

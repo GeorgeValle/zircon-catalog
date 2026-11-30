@@ -22,3 +22,32 @@ pnpm playground:dev
 ```
 
 Validaciones individuales: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` y `pnpm test:e2e`. `pnpm playground:build` genera el playground en `dist/`. `pnpm check` ejecuta todas las validaciones, incluido el E2E con Chromium; Playwright inicia y detiene el servidor automáticamente.
+
+## Catálogo público
+
+El playground muestra las variantes `basic`, `standard` y `advanced`.
+El detalle también se puede abrir directamente en `/productos/mochila-senda`.
+
+`ProductCard` y `ProductGrid` se importan desde `src/catalog/views` y reciben
+productos que la aplicación puede obtener mediante `CatalogReader`. Cargá
+`@zircon-labs/primitives/styles.css` en la entrada de la aplicación.
+
+```tsx
+<ProductGrid
+  products={products}
+  variant="standard"
+  locale="es-AR"
+  getDetailHref={(product) => `/productos/${encodeURIComponent(product.id)}`}
+  showMoreLink
+/>
+```
+
+En una tarjeta individual, pasá `detailHref`. El título y la foto enlazan a esa
+URL. `showMoreLink` agrega «Ver más» y `moreLabel` permite cambiar su texto.
+`headingLevel` adapta la jerarquía del título y `formatPrice` permite usar un
+formateador de la aplicación. La grilla admite un `emptyMessage`.
+
+Usá `className` o `style` en la tarjeta o en la grilla. Las variables CSS
+`--catalog-grid-gap`, `--catalog-column-min`, `--catalog-image-ratio`,
+`--catalog-card-padding`, `--catalog-title-size` y `--catalog-price-color`
+permiten ajustar la composición y se pueden heredar desde un contenedor.
