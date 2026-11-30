@@ -2,6 +2,8 @@
 
 Infraestructura inicial y playground mínimo de `@zircon-labs/primitives`.
 
+Consultá el [roadmap por bloques](docs/ROADMAP.md) para seguir el desarrollo y los [contratos de productos, precios e imágenes](docs/contracts.md) para integrar un backend propio.
+
 ## Desarrollo en WSL
 
 Usar WSL 2 con una distribución Linux actualizada y mantener el repositorio en el sistema de archivos Linux. Instalar Node.js 24.x (por ejemplo, con `nvm install 24 && nvm use 24`) y habilitar Corepack. El repositorio fija pnpm 11.25.0; Corepack lo descargará automáticamente.
