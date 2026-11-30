@@ -180,7 +180,7 @@ test("shows loading, a retryable list failure, and the empty state; retries a co
   } satisfies ProductDraft);
 });
 
-test("reconciles a deletion when its response is lost and the retry reports NOT_FOUND", async () => {
+test("reconciles a deletion when its response is lost and checking its state reports NOT_FOUND", async () => {
   const repository = makeRepository();
   const productIds = new Set([current.id]);
   const remove = vi
@@ -191,6 +191,13 @@ test("reconciles a deletion when its response is lost and the retry reports NOT_
       }
       throw new Error("Deletion response lost");
     });
+  const read = vi
+    .spyOn(repository, "getProduct")
+    .mockImplementation(async (id) =>
+      productIds.has(id)
+        ? ok(current)
+        : { ok: false, error: { code: "NOT_FOUND" } },
+    );
   const changed = vi.fn();
   render(
     <CatalogEditor
@@ -215,12 +222,14 @@ test("reconciles a deletion when its response is lost and the retry reports NOT_
   expect(screen.getByRole("listitem")).toHaveTextContent(current.title);
   expect(changed).not.toHaveBeenCalled();
 
-  fireEvent.click(confirm);
+  expect(confirm).toBeDisabled();
+  fireEvent.click(dialog.getByRole("button", { name: "Comprobar estado" }));
   await screen.findByText("Producto eliminado.");
 
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
-  expect(remove.mock.calls).toEqual([[current.id], [current.id]]);
+  expect(remove.mock.calls).toEqual([[current.id]]);
+  expect(read.mock.calls).toEqual([[current.id]]);
   expect(changed).toHaveBeenCalledExactlyOnceWith({
     type: "deleted",
     id: current.id,

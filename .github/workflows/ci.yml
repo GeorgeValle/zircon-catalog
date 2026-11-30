@@ -16,5 +16,6 @@ jobs:
           node-version-file: .nvmrc
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @zircon-labs/catalog-reference exec node --input-type=module -e 'import sharp from "sharp"; console.log(sharp.versions.sharp)'
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check

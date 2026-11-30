@@ -73,3 +73,21 @@ debe devolver el código de rechazo correspondiente de B01. En caso de conflicto
 de edición, el editor conserva el borrador, consulta la versión actual y exige
 una acción explícita para volver a intentar la escritura. El repositorio sigue
 siendo responsable de detectar conflictos.
+
+## Integración de referencia
+
+Con Node 24 y las dependencias instaladas con `pnpm install --frozen-lockfile`,
+ejecutá `pnpm playground:dev:reference`. Abrí la URL que imprime Vite y
+desplegá **Administrar catálogo**. Los productos y sus fotos se conservan al
+reiniciar. El catálogo arranca vacío y usa `.catalog-data/` por defecto. Para
+elegir otro directorio, definí `CATALOG_DATA_DIR` al iniciar.
+
+`pnpm reference:serve` inicia solo la API. `CATALOG_PORT` cambia su puerto
+(predeterminado `4181`). El playground habitual y Vercel usan la demo en
+memoria.
+
+Para revisar qué fotos están listas para limpiar, detené el servidor y ejecutá
+`pnpm reference:cleanup` con el mismo directorio de datos. Solo
+`pnpm reference:cleanup --apply` ejecuta el borrado.
+
+[Protocolo HTTP, persistencia y adaptadores](docs/reference-integration.md).

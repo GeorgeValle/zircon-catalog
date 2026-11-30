@@ -1,2 +1,6 @@
 export { CatalogEditor } from "./CatalogEditor";
-export type { CatalogChange, CatalogEditorProps } from "./types";
+export type {
+  CatalogChange,
+  CatalogEditorProps,
+  PreparedProduct,
+} from "./types";

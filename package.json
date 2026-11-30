@@ -17,7 +17,10 @@
     "playground:dev": "vite --host 127.0.0.1",
     "playground:build": "vite build",
     "test:e2e": "playwright test",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm test:e2e"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm test:e2e",
+    "playground:dev:reference": "node examples/reference-server/develop.ts",
+    "reference:serve": "node examples/reference-server/main.ts",
+    "reference:cleanup": "node examples/reference-server/main.ts cleanup"
   },
   "dependencies": {
     "@zircon-labs/primitives": "0.1.0-beta.4",

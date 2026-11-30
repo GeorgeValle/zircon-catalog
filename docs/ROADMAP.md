@@ -26,6 +26,7 @@ Cada bloque puede requerir una o varias PRs. Usá el identificador del bloque en
 
 - **Alcance.** Crear, editar y eliminar productos. El formulario permite pegar una URL o seleccionar un archivo, ver la foto y editar su texto alternativo. El playground público ofrece una demo con datos de ejemplo por sesión.
 - **Aceptación.** Funcionan las tres operaciones. Si falla la carga de la foto o el guardado, el editor conserva los datos y permite reintentar. La foto anterior sigue asociada al producto hasta confirmar el reemplazo.
+- **Estado.** Completado en la [PR #4](https://github.com/GeorgeValle/zircon-catalog/pull/4).
 
 ## B04 · Integración de referencia
 

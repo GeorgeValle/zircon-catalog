@@ -1,0 +1,8 @@
+{
+  "name": "@zircon-labs/catalog-reference",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "sharp": "0.34.5"
+  }
+}
