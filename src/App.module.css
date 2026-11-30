@@ -40,3 +40,23 @@
   color: inherit;
   text-underline-offset: 0.2em;
 }
+
+.demo {
+  margin-block-start: 2.5rem;
+  border-block-start: 1px solid #d7e0da;
+  padding-block-start: 1rem;
+}
+
+.demo summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.demo details label {
+  display: block;
+  margin-block: 0.5rem;
+}
+
+.demo select {
+  margin-inline-start: 0.5rem;
+}

@@ -26,7 +26,7 @@ function parsePrice(value: unknown): CatalogPrice | undefined {
   return { amountMinor, currency };
 }
 
-function isImageSource(src: string): boolean {
+export function isImageSource(src: string): boolean {
   if (
     /[\s\\]/.test(src) ||
     [...src].some((character) => character.charCodeAt(0) < 32)
