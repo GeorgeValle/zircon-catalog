@@ -1,5 +1,5 @@
-import { ProductCard, type ProductCardProps } from "./ProductCard";
-import type { CatalogProduct } from "./contracts";
+import { ProductCard, type ProductCardProps } from "./ProductCard.js";
+import type { CatalogProduct } from "./contracts.js";
 import styles from "./catalog.module.css";
 
 export interface ProductGridProps extends Omit<

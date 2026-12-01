@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { App } from "./App";
-import { ProductCard, ProductGrid } from "./catalog/views";
+import { ProductCard, ProductGrid } from "../packages/catalog/src/catalog";
 import { products } from "./playground-products";
 afterEach(cleanup);
 

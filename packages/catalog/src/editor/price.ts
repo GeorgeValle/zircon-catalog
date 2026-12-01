@@ -1,5 +1,5 @@
-import { currencyFormatter, currencyPrecision } from "../format-price";
-import type { CatalogPrice } from "../contracts";
+import { currencyFormatter, currencyPrecision } from "../format-price.js";
+import type { CatalogPrice } from "../contracts.js";
 
 export function parseAmount(
   text: string,

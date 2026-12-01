@@ -1,4 +1,4 @@
-import type { CatalogResult } from "../contracts";
+import type { CatalogResult } from "../contracts.js";
 
 export async function request<T>(
   operation: () => Promise<CatalogResult<T>>,

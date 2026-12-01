@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import type {
   CatalogProduct,
   StoredCatalogImage,
-} from "../../src/catalog/contracts.ts";
+} from "../../packages/catalog/src/contracts.ts";
 import { openCatalog } from "./store.ts";
 import { startReferenceServer } from "./testing.ts";
 

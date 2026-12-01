@@ -32,6 +32,7 @@ Cada bloque puede requerir una o varias PRs. Usá el identificador del bloque en
 
 - **Alcance.** Conectar el catálogo y el editor a un backend de ejemplo que guarde productos y fotos en disco local. Documentar cómo integrar una base de datos o un hosting de imágenes con los mismos contratos. El ejemplo persistente se ejecuta en local y en CI.
 - **Aceptación.** Una prueba E2E crea un producto con foto, lo ve en la grilla, abre su detalle, reemplaza la foto y elimina el producto. La prueba de persistencia confirma que los datos se conservan tras reiniciar el servidor.
+- **Estado.** Completado en la [PR #5](https://github.com/GeorgeValle/zircon-catalog/pull/5).
 
 ## B05 · Paquete npm y beta
 

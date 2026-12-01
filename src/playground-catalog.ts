@@ -6,8 +6,8 @@ import type {
   CatalogRepository,
   CatalogResult,
   ProductDraft,
-} from "./catalog";
-import { parseProductDraft } from "./catalog";
+} from "../packages/catalog/src/index";
+import { parseProductDraft } from "../packages/catalog/src/index";
 import { products } from "./playground-products";
 
 export type DemoFailure = "upload" | "save" | "lost-create" | "conflict";

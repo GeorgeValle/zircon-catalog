@@ -19,3 +19,40 @@ jobs:
       - run: pnpm --filter @zircon-labs/catalog-reference exec node --input-type=module -e 'import sharp from "sharp"; console.log(sharp.versions.sharp)'
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
+
+  catalog-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Verify playground and reference server before library build
+        run: |
+          test ! -e packages/catalog/dist
+          pnpm build
+          pnpm exec vitest run examples/reference-server/reference.test.ts
+          test ! -e packages/catalog/dist
+      - run: pnpm catalog:build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Pack once and verify installed consumers
+        run: |
+          artifact="$RUNNER_TEMP/zircon-catalog-package"
+          mkdir -p "$artifact"
+          pnpm --dir packages/catalog pack --pack-destination "$artifact"
+          pnpm catalog:verify-tarball "$artifact/"*.tgz
+          {
+            echo '### Catalog npm tarball'
+            echo '```text'
+            cat "$artifact/consumer-results.txt" "$artifact/inventory.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zircon-catalog-beta-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/zircon-catalog-package/
+          if-no-files-found: error

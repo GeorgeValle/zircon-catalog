@@ -1,4 +1,4 @@
-import type { CatalogPrice } from "./contracts";
+import type { CatalogPrice } from "./contracts.js";
 
 export function currencyFormatter(currency: string, locale?: string) {
   return new Intl.NumberFormat(locale, { style: "currency", currency });

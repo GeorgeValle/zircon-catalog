@@ -1,4 +1,4 @@
-import type { CatalogProduct } from "./catalog";
+import type { CatalogProduct } from "../packages/catalog/src/index";
 
 export const products: readonly CatalogProduct[] = [
   {

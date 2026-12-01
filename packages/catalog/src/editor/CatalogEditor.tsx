@@ -1,15 +1,15 @@
 import { Button, Skeleton } from "@zircon-labs/primitives";
 import { useEffect, useRef, useState } from "react";
-import type { CatalogProduct } from "../contracts";
-import { formatCatalogPrice } from "../format-price";
-import { Confirm } from "./Confirm";
-import { ProductForm } from "./ProductForm";
-import { request } from "./request";
+import type { CatalogProduct } from "../contracts.js";
+import { formatCatalogPrice } from "../format-price.js";
+import { Confirm } from "./Confirm.js";
+import { ProductForm } from "./ProductForm.js";
+import { request } from "./request.js";
 import type {
   CatalogChange,
   CatalogEditorProps,
   PreparedProduct,
-} from "./types";
+} from "./types.js";
 import styles from "./editor.module.css";
 
 export function CatalogEditor(props: CatalogEditorProps) {

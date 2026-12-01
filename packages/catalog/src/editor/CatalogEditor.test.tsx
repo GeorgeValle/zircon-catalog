@@ -11,8 +11,8 @@ import type {
   CatalogRepository,
   CatalogResult,
   ProductDraft,
-} from "../contracts";
-import { CatalogEditor } from "./index";
+} from "../contracts.js";
+import { CatalogEditor } from "./index.js";
 
 function ok<T>(value: T): CatalogResult<T> {
   return { ok: true, value };

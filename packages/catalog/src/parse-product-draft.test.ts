@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { parseProductDraft } from "./index";
+import { parseProductDraft } from "./index.js";
 
 const draft = {
   title: "Taza Nube",

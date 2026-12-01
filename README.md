@@ -28,7 +28,7 @@ Validaciones individuales: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `
 El playground muestra las variantes `basic`, `standard` y `advanced`.
 El detalle también se puede abrir directamente en `/productos/mochila-senda`.
 
-`ProductCard` y `ProductGrid` se importan desde `src/catalog/views` y reciben
+`ProductCard` y `ProductGrid` se importan desde `packages/catalog/src/catalog.ts` y reciben
 productos que la aplicación puede obtener mediante `CatalogReader`. Cargá
 `@zircon-labs/primitives/styles.css` en la entrada de la aplicación.
 
@@ -59,7 +59,7 @@ confirmados con la grilla y el detalle durante la navegación en la misma págin
 Una recarga restaura los datos de ejemplo. En **Simular demoras y errores** se
 pueden reproducir fallas de subida, guardado, alta sin confirmación y conflicto.
 
-Usá `CatalogEditor` desde `src/catalog/editor` con un `CatalogRepository`,
+Usá `CatalogEditor` desde `packages/catalog/src/editor.ts` con un `CatalogRepository`,
 `currencyOptions`, `defaultCurrency` y, para seleccionar archivos, un
 `CatalogImageUploader`. `onChange` informa altas, ediciones y borrados
 confirmados. `onListRefresh` entrega la lista recuperada al revisar un alta
@@ -91,3 +91,19 @@ Para revisar qué fotos están listas para limpiar, detené el servidor y ejecut
 `pnpm reference:cleanup --apply` ejecuta el borrado.
 
 [Protocolo HTTP, persistencia y adaptadores](docs/reference-integration.md).
+
+## Paquete npm
+
+Los imports públicos, los estilos y los ejemplos de integración están en el
+[README del paquete](packages/catalog/README.md). El
+[playground público](https://zircon-catalog.vercel.app/) corre la demo en memoria.
+
+```sh
+pnpm catalog:build
+mkdir -p /tmp/zircon-catalog-package
+pnpm --dir packages/catalog pack --pack-destination /tmp/zircon-catalog-package
+pnpm catalog:verify-tarball /tmp/zircon-catalog-package/zircon-labs-catalog-0.1.0-beta.1.tgz
+```
+
+La verificación instala el mismo tarball en dos apps React y un consumidor
+NodeNext. Escribe el inventario, el SHA-256 y los resultados junto al archivo.
