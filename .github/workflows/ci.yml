@@ -21,11 +21,13 @@ jobs:
       - run: pnpm check
 
   catalog-package:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -53,6 +55,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: zircon-catalog-beta-${{ github.event.pull_request.head.sha || github.sha }}
+          name: zircon-catalog-beta-${{ github.event.pull_request.head.sha }}
           path: ${{ runner.temp }}/zircon-catalog-package/
           if-no-files-found: error

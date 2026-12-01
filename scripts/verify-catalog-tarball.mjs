@@ -22,8 +22,11 @@ const fixture = fileURLToPath(
   new URL("./fixtures/catalog-consumer/", import.meta.url),
 );
 const require = createRequire(import.meta.url);
-const [archiveArgument] = process.argv.slice(2);
-assert(archiveArgument, "Uso: pnpm catalog:verify-tarball <paquete.tgz>");
+const [archiveArgument, ...extra] = process.argv.slice(2);
+assert(
+  archiveArgument && extra.length === 0,
+  "Uso: pnpm catalog:verify-tarball <paquete.tgz>",
+);
 const archive = realpathSync(archiveArgument);
 const report = dirname(archive);
 const temp = mkdtempSync(join(tmpdir(), "zircon-catalog-consumer-"));
