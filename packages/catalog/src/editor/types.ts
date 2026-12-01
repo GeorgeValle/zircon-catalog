@@ -5,7 +5,7 @@ import type {
   CatalogRepository,
   CatalogResult,
   ProductDraft,
-} from "../contracts";
+} from "../contracts.js";
 
 export type CatalogChange =
   | { type: "created" | "updated"; product: CatalogProduct }

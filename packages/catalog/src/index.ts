@@ -11,5 +11,5 @@ export type {
   LinkedCatalogImage,
   ProductDraft,
   StoredCatalogImage,
-} from "./contracts";
-export { parseProductDraft } from "./parse-product-draft";
+} from "./contracts.js";
+export { parseProductDraft } from "./parse-product-draft.js";

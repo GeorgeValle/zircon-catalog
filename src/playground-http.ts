@@ -6,8 +6,8 @@ import type {
   CatalogResult,
   ProductDraft,
   StoredCatalogImage,
-} from "./catalog";
-import type { PreparedProduct } from "./catalog/editor";
+} from "../packages/catalog/src/index";
+import type { PreparedProduct } from "../packages/catalog/src/editor";
 
 function unavailable<T>(): CatalogResult<T> {
   return {

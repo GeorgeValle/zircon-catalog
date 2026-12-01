@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { editableAmount, parseAmount } from "./price";
+import { editableAmount, parseAmount } from "./price.js";
 
 test.each([
   ["1200", "JPY", 1200],

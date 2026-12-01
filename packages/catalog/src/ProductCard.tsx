@@ -1,7 +1,11 @@
 import { Card } from "@zircon-labs/primitives";
 import { useState, type CSSProperties } from "react";
-import type { CatalogImage, CatalogPrice, CatalogProduct } from "./contracts";
-import { formatCatalogPrice } from "./format-price";
+import type {
+  CatalogImage,
+  CatalogPrice,
+  CatalogProduct,
+} from "./contracts.js";
+import { formatCatalogPrice } from "./format-price.js";
 import styles from "./catalog.module.css";
 
 export type ProductVariant = "basic" | "standard" | "advanced";

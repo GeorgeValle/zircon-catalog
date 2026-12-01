@@ -4,7 +4,7 @@ import {
   type ServerResponse,
 } from "node:http";
 import sharp from "sharp";
-import { parseProductDraft } from "../../src/catalog/parse-product-draft.ts";
+import { parseProductDraft } from "../../packages/catalog/src/parse-product-draft.ts";
 import {
   CatalogHttpError,
   mediaUrl,

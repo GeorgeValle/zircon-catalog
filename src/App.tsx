@@ -1,12 +1,22 @@
 import { httpCatalog } from "./playground-http";
-import type { CatalogProduct, CatalogResult } from "./catalog";
+import type {
+  CatalogProduct,
+  CatalogResult,
+} from "../packages/catalog/src/index";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { CatalogEditor, type CatalogChange } from "./catalog/editor";
+import {
+  CatalogEditor,
+  type CatalogChange,
+} from "../packages/catalog/src/editor";
 import {
   createPlaygroundCatalog,
   type DemoFailure,
 } from "./playground-catalog";
-import { ProductCard, ProductGrid, type ProductVariant } from "./catalog/views";
+import {
+  ProductCard,
+  ProductGrid,
+  type ProductVariant,
+} from "../packages/catalog/src/catalog";
 import { getProductHref, products as seed } from "./playground-products";
 import styles from "./App.module.css";
 

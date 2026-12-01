@@ -17,7 +17,7 @@ import type {
   CatalogError,
   CatalogProduct,
   ProductDraft,
-} from "../../src/catalog/contracts.ts";
+} from "../../packages/catalog/src/contracts.ts";
 
 export class CatalogHttpError extends Error {
   constructor(publicStatus: number, detail: CatalogError) {

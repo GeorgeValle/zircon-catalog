@@ -20,7 +20,9 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm test:e2e",
     "playground:dev:reference": "node examples/reference-server/develop.ts",
     "reference:serve": "node examples/reference-server/main.ts",
-    "reference:cleanup": "node examples/reference-server/main.ts cleanup"
+    "reference:cleanup": "node examples/reference-server/main.ts cleanup",
+    "catalog:build": "pnpm --filter @zircon-labs/catalog build",
+    "catalog:verify-tarball": "node scripts/verify-catalog-tarball.mjs"
   },
   "dependencies": {
     "@zircon-labs/primitives": "0.1.0-beta.4",

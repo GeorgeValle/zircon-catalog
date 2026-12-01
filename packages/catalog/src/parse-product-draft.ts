@@ -3,7 +3,7 @@ import type {
   CatalogPrice,
   CatalogResult,
   ProductDraft,
-} from "./contracts";
+} from "./contracts.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

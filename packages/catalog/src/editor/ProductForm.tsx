@@ -3,22 +3,22 @@ import { Drawer } from "@zircon-labs/primitives/drawer";
 import { FileUpload } from "@zircon-labs/primitives/file-upload";
 import { Textarea } from "@zircon-labs/primitives/textarea";
 import { useEffect, useId, useRef, useState } from "react";
-import { isImageSource, parseProductDraft } from "../parse-product-draft";
+import { isImageSource, parseProductDraft } from "../parse-product-draft.js";
 import type {
   CatalogError,
   CatalogProduct,
   ProductDraft,
   StoredCatalogImage,
-} from "../contracts";
-import { formatCatalogPrice } from "../format-price";
-import { editableAmount, parseAmount } from "./price";
-import { request } from "./request";
-import { Confirm } from "./Confirm";
+} from "../contracts.js";
+import { formatCatalogPrice } from "../format-price.js";
+import { editableAmount, parseAmount } from "./price.js";
+import { request } from "./request.js";
+import { Confirm } from "./Confirm.js";
 import type {
   CatalogEditorProps,
   CatalogChange,
   PreparedProduct,
-} from "./types";
+} from "./types.js";
 import styles from "./editor.module.css";
 
 type Recovery =

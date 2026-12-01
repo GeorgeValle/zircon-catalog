@@ -1,6 +1,6 @@
 # Contratos de Zircon Catalog
 
-El punto de entrada de los contratos en el repositorio es `src/catalog/index.ts`. El catálogo público usa `CatalogReader`. El editor usa `CatalogRepository` y, para la carga de archivos, `CatalogImageUploader`. La aplicación implementa esas interfaces con su propio backend.
+El punto de entrada de los contratos en el repositorio es `packages/catalog/src/index.ts`. El paquete los exporta desde `@zircon-labs/catalog`. El catálogo público usa `CatalogReader`. El editor usa `CatalogRepository` y, para la carga de archivos, `CatalogImageUploader`. La aplicación implementa esas interfaces con su propio backend.
 
 ## Producto y precio
 

@@ -78,6 +78,15 @@ importers:
         specifier: 0.34.5
         version: 0.34.5
 
+  packages/catalog:
+    dependencies:
+      "@zircon-labs/primitives":
+        specifier: 0.1.0-beta.4
+        version: 0.1.0-beta.4(react@19.2.8)
+      react:
+        specifier: ^19.0.0
+        version: 19.2.8
+
 packages:
   "@acemir/cssom@0.9.33":
     resolution:
