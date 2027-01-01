@@ -143,6 +143,10 @@ function install(kind, name, dependencies, devDependencies) {
       "--no-audit",
       "--no-fund",
       "--ignore-scripts",
+      "--strict-peer-deps",
+      "--strict-ssl",
+      "--before",
+      new Date(Date.now() - 86_400_000).toISOString(),
       "--include=dev",
       "--cache",
       join(temp, "npm-cache"),
@@ -253,6 +257,7 @@ try {
   try {
     await verifyReact(browser, "19.0.0", "19.0.0");
     await verifyReact(browser, "19.2.8", "19.2.0");
+    await verifyReact(browser, "19.3.1", "19.3.0");
   } finally {
     await browser.close();
   }

@@ -38,3 +38,9 @@ Cada bloque puede requerir una o varias PRs. Usá el identificador del bloque en
 
 - **Alcance.** Preparar un paquete con entradas públicas para el catálogo y el editor, tipos, estilos e instrucciones de integración. Agregar el enlace al playground publicado en Vercel.
 - **Aceptación.** Una app React externa instala el tarball, importa la grilla y el editor, carga los estilos y usa las dos entradas públicas documentadas. La publicación de la beta se realiza después de la aceptación.
+
+## CAT1-A · H1 · Infraestructura y seguridad
+
+- **Base.** B05 integrado en la [PR #6](https://github.com/GeorgeValle/zircon-catalog/pull/6). Se mantienen Catalog 0.1.0-beta.1 y Primitives 0.1.0-beta.4.
+- **Alcance.** Homologar el entorno, corregir dependencias y restringir la lectura de imágenes del [ejemplo local](reference-integration.md).
+- **Aceptación pendiente.** Instalación congelada, auditorías completas y productivas, pruebas de aplicación y consumidores, revisiones independientes y QA de Dot. Requiere evaluación técnica y aceptación expresa del propietario. CAT1-B queda fuera de este hito.

@@ -17,6 +17,40 @@ const multipartLimit = fileLimit + 64 * 1024;
 const pixelLimit = 25_000_000;
 const jsonLimit = 64 * 1024;
 
+// Ignore the client-supplied MIME type and filename. Sharp still validates
+// the complete image after this cheap, bounded container check.
+function staticFormat(bytes: Buffer) {
+  if (bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])))
+    return "jpeg";
+  if (bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))) {
+    // A decoder can silently flatten APNG to the first frame.
+    for (let offset = 8; offset + 12 <= bytes.length;) {
+      const chunk = bytes.toString("latin1", offset + 4, offset + 8);
+      if (chunk === "acTL" || chunk === "fcTL" || chunk === "fdAT")
+        return "unsupported";
+      offset += 12 + bytes.readUInt32BE(offset);
+      if (chunk === "IEND" && offset <= bytes.length) return "png";
+    }
+  }
+  if (
+    bytes.toString("latin1", 0, 4) === "RIFF" &&
+    bytes.toString("latin1", 8, 12) === "WEBP" &&
+    bytes.readUInt32LE(4) + 8 === bytes.length &&
+    ["VP8 ", "VP8L", "VP8X"].includes(bytes.toString("latin1", 12, 16))
+  ) {
+    if (bytes.toString("latin1", 12, 16) === "VP8X" && bytes[20] & 2)
+      return "unsupported";
+    return "webp";
+  }
+  const prefix = bytes.toString("latin1", 0, 64);
+  // Preserve 415 for recognizable excluded media and 422 for invalid bytes.
+  if (
+    /^(GIF8|.{4}ftyp|\s*<(svg|\?xml))/.test(prefix) ||
+    ["49492a00", "4d4d002a"].includes(bytes.toString("hex", 0, 4))
+  )
+    return "unsupported";
+}
+
 function invalid(status: number, message: string, field?: "image") {
   return new CatalogHttpError(status, {
     code: "INVALID_INPUT",
@@ -79,14 +113,21 @@ async function photo(req: IncomingMessage) {
   if (file.size > fileLimit)
     throw invalid(413, "La foto supera 5 MiB.", "image");
   try {
-    const original = sharp(Buffer.from(await file.arrayBuffer()), {
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const format = staticFormat(bytes);
+    if (!format || format === "unsupported")
+      throw invalid(
+        format ? 415 : 422,
+        "Usá JPEG, PNG o WebP estático.",
+        "image",
+      );
+    const original = sharp(bytes, {
       limitInputPixels: pixelLimit,
       failOn: "warning",
     });
     const metadata = await original.metadata();
     if (
-      !metadata.format ||
-      !["jpeg", "png", "webp"].includes(metadata.format) ||
+      metadata.format !== format ||
       (metadata.pages ?? 1) > 1 ||
       !metadata.width ||
       !metadata.height ||
@@ -133,6 +174,15 @@ export function createCatalogServer(
   directory: string,
   onError = console.error,
 ) {
+  // libvips permissions are process-wide. Restrict both local API entry points.
+  sharp.block({ operation: ["VipsForeignLoad"] });
+  sharp.unblock({
+    operation: [
+      "VipsForeignLoadJpegBuffer",
+      "VipsForeignLoadPngBuffer",
+      "VipsForeignLoadWebpBuffer",
+    ],
+  });
   const store = openCatalog(directory);
   const server = createServer(async (req, res) => {
     try {

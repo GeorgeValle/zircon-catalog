@@ -222,3 +222,80 @@ test("invalid stored references leave the previous product and revision intact",
     store.close();
   }
 });
+
+test.each(["jpeg", "png", "webp"] as const)(
+  "normalizes static %s and strips private metadata",
+  async (format) => {
+    server = await startReferenceServer(directory);
+    const bytes = await sharp({
+      create: { width: 32, height: 18, channels: 3, background: "red" },
+    })
+      .withMetadata({ orientation: 6, exif: { IFD0: { Artist: "Private" } } })
+      .toFormat(format)
+      .toBuffer();
+    expect((await sharp(bytes).metadata()).orientation).toBe(6);
+    const upload = await fetch(
+      server.url + images,
+      multipart(bytes, "application/octet-stream"),
+    );
+    expect(upload.status).toBe(201);
+    const { src } = await upload.json();
+    const saved = await fetch(server.url + src);
+    const info = await sharp(Buffer.from(await saved.arrayBuffer())).metadata();
+    expect(info).toMatchObject({ format: "webp", width: 18, height: 32 });
+    for (const key of ["orientation", "exif", "icc", "xmp", "iptc"] as const)
+      expect(info[key]).toBeUndefined();
+    const truncated = bytes.subarray(0, Math.floor(bytes.length / 2));
+    expect(
+      (await fetch(server.url + images, multipart(truncated))).status,
+    ).toBe(422);
+  },
+);
+
+test("rejects unsupported, spoofed and animated input without leaking decoder errors", async () => {
+  server = await startReferenceServer(directory);
+  const frames = Buffer.concat([Buffer.alloc(48), Buffer.alloc(48, 255)]);
+  const animated = await sharp(frames, {
+    raw: { width: 4, height: 8, channels: 3, pageHeight: 4 },
+  })
+    .webp({ delay: [100, 100] })
+    .toBuffer();
+  expect((await sharp(animated).metadata()).pages).toBe(2);
+  const sample = sharp({
+    create: { width: 4, height: 4, channels: 3, background: "blue" },
+  });
+  const png = await sample.png().toBuffer();
+  const apng = Buffer.concat([
+    png.subarray(0, 33),
+    Buffer.from("000000086163544c0000000200000000f38d9370", "hex"),
+    png.subarray(33),
+  ]);
+  for (const bytes of [
+    animated,
+    apng,
+    await sample.gif().toBuffer(),
+    await sample.tiff().toBuffer(),
+    Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+    ),
+  ]) {
+    const result = await fetch(
+      server.url + images,
+      multipart(bytes, "image/jpeg"),
+    );
+    expect(result.status).toBe(415);
+    expect(await result.json()).toEqual({
+      code: "INVALID_INPUT",
+      field: "image",
+      message: "Usá JPEG, PNG o WebP estático.",
+    });
+  }
+  const spoof = await fetch(
+    server.url + images,
+    multipart(Buffer.from("ffd8ff00", "hex")),
+  );
+  expect(spoof.status).toBe(422);
+  expect(await spoof.json()).toMatchObject({
+    message: "La foto es inválida o supera 25 megapíxeles.",
+  });
+});

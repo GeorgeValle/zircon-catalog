@@ -6,13 +6,19 @@ Consultá el [roadmap por bloques](docs/ROADMAP.md) para seguir el desarrollo y 
 
 ## Desarrollo en WSL
 
-Usar WSL 2 con una distribución Linux actualizada y mantener el repositorio en el sistema de archivos Linux. Instalar Node.js 24.x (por ejemplo, con `nvm install 24 && nvm use 24`) y habilitar Corepack. El repositorio fija pnpm 11.25.0; Corepack lo descargará automáticamente.
+Usar WSL 2 con una distribución Linux actualizada y mantener el repositorio en el sistema de archivos Linux. Desde la raíz del checkout verificado, instalar Node.js 24.24.0 con nvm. Usar Corepack 0.37.0 y pnpm 11.29.1.
 
 ```sh
+nvm install
+nvm use
+npm install --global --ignore-scripts --strict-peer-deps corepack@0.37.0
 corepack enable
 pnpm install --frozen-lockfile
 pnpm exec playwright install --with-deps chromium
 pnpm check
+pnpm catalog:build
+pnpm audit
+pnpm audit --prod
 ```
 
 La instalación de dependencias de Chromium puede pedir la contraseña de `sudo`. En WSL se puede abrir el playground desde el navegador de Windows en <http://localhost:5173>:
