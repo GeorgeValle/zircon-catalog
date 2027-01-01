@@ -252,8 +252,7 @@ test.each(["jpeg", "png", "webp"] as const)(
   },
 );
 
-test("rejects unsupported, spoofed and animated input without leaking decoder errors", async () => {
-  server = await startReferenceServer(directory);
+async function prohibitedImages() {
   const frames = Buffer.concat([Buffer.alloc(48), Buffer.alloc(48, 255)]);
   const animated = await sharp(frames, {
     raw: { width: 4, height: 8, channels: 3, pageHeight: 4 },
@@ -269,15 +268,58 @@ test("rejects unsupported, spoofed and animated input without leaking decoder er
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAABAAAAAQAAAAAAAAAAAAEACgAAWn8w0AAAAAxJREFUeJxj+M/AAAADAQEAyf6S7wAAABpmY1RMAAAAAQAAAAEAAAABAAAAAAAAAAAAAQAKAADBDNoEAAAAEGZkQVQAAAACeJxjYGD4DwABAwEAaL/t9AAAAABJRU5ErkJggg==",
     "base64",
   );
-  for (const bytes of [
-    animated,
-    apng,
-    await sample.gif().toBuffer(),
-    await sample.tiff().toBuffer(),
-    Buffer.from(
+  return {
+    "animated WebP": animated,
+    APNG: apng,
+    GIF: await sample.gif().toBuffer(),
+    TIFF: await sample.tiff().toBuffer(),
+    SVG: Buffer.from(
       '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
     ),
-  ]) {
+  };
+}
+
+test("rejects prohibited images before calling Sharp", async () => {
+  // Fixtures run in this process. Only the isolated server records calls.
+  const prohibited = await prohibitedImages();
+  server = await startReferenceServer(directory, { traceSharp: true });
+  const url = server.url + images;
+  const calls = async () =>
+    (await readFile(join(directory, "sharp.calls"))).length;
+  expect(await calls()).toBe(0);
+
+  async function accept(format: "jpeg" | "png" | "webp") {
+    const bytes = await sharp({
+      create: { width: 4, height: 4, channels: 3, background: "blue" },
+    })
+      .toFormat(format)
+      .toBuffer();
+    const before = await calls();
+    const response = await fetch(
+      url,
+      multipart(bytes, "application/octet-stream"),
+    );
+    expect(response.status, format).toBe(201);
+    expect(await calls(), format).toBe(before + 1);
+  }
+
+  // Bracket the rejections with real decodes to detect a disconnected spy.
+  await accept("jpeg");
+  for (const [format, bytes] of Object.entries(prohibited)) {
+    const before = await calls();
+    const response = await fetch(url, multipart(bytes, "image/jpeg"));
+    expect(response.status, format).toBe(415);
+    expect(await calls(), format).toBe(before);
+  }
+  await accept("png");
+  await accept("webp");
+  await server.stop();
+  expect(await calls()).toBe(3);
+});
+
+test("rejects unsupported, spoofed and animated input without leaking decoder errors", async () => {
+  server = await startReferenceServer(directory);
+  for (const bytes of Object.values(await prohibitedImages())) {
     const result = await fetch(
       server.url + images,
       multipart(bytes, "image/jpeg"),

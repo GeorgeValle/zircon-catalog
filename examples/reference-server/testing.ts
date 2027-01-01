@@ -2,10 +2,20 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 
-export async function startReferenceServer(directory: string) {
+export async function startReferenceServer(
+  directory: string,
+  { traceSharp = false } = {},
+) {
+  const preload = traceSharp
+    ? [
+        "--experimental-test-module-mocks",
+        "--import",
+        new URL("./trace-sharp.ts", import.meta.url).href,
+      ]
+    : [];
   const child = spawn(
     process.execPath,
-    [fileURLToPath(new URL("./main.ts", import.meta.url))],
+    [...preload, fileURLToPath(new URL("./main.ts", import.meta.url))],
     {
       env: { ...process.env, CATALOG_DATA_DIR: directory, CATALOG_PORT: "0" },
       stdio: ["ignore", "pipe", "pipe"],
