@@ -5,3 +5,10 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: false
+
+minimumReleaseAge: 1440
+blockExoticSubdeps: true
+strictPeerDependencies: true
+strictSsl: true
+strictDepBuilds: true
+verifyStoreIntegrity: true

@@ -6,7 +6,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: "list",
-  use: { baseURL: "http://127.0.0.1:4173", trace: "on-first-retry" },
+  use: {
+    launchOptions: { executablePath: process.env.CATALOG_TEST_CHROMIUM },
+    baseURL: "http://127.0.0.1:4173",
+    trace: "on-first-retry",
+  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "pnpm playground:dev --port 4173 --strictPort",

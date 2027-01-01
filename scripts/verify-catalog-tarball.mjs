@@ -143,6 +143,10 @@ function install(kind, name, dependencies, devDependencies) {
       "--no-audit",
       "--no-fund",
       "--ignore-scripts",
+      "--strict-peer-deps",
+      "--strict-ssl",
+      "--before",
+      new Date(Date.now() - 86_400_000).toISOString(),
       "--include=dev",
       "--cache",
       join(temp, "npm-cache"),
@@ -219,11 +223,14 @@ async function verifyReact(browser, version, typesVersion) {
         name: "foto.png",
         mimeType: "image/png",
         buffer: Buffer.from(
-          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2XsAAAAASUVORK5CYII=",
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWNgYPgPAAEDAQBdlO9aAAAAAElFTkSuQmCC",
           "base64",
         ),
       });
       await drawer.getByLabel("Texto alternativo").fill("Foto del consumidor");
+      await expect(
+        drawer.getByRole("img", { name: "Foto del consumidor" }),
+      ).toHaveJSProperty("naturalWidth", 1);
       await drawer
         .getByRole("button", { name: "Guardar", exact: true })
         .click();
@@ -253,6 +260,7 @@ try {
   try {
     await verifyReact(browser, "19.0.0", "19.0.0");
     await verifyReact(browser, "19.2.8", "19.2.0");
+    await verifyReact(browser, "19.3.1", "19.3.0");
   } finally {
     await browser.close();
   }

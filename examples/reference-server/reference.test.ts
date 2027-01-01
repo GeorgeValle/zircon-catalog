@@ -222,3 +222,121 @@ test("invalid stored references leave the previous product and revision intact",
     store.close();
   }
 });
+
+test.each(["jpeg", "png", "webp"] as const)(
+  "normalizes static %s and strips private metadata",
+  async (format) => {
+    server = await startReferenceServer(directory);
+    const bytes = await sharp({
+      create: { width: 32, height: 18, channels: 3, background: "red" },
+    })
+      .withMetadata({ orientation: 6, exif: { IFD0: { Artist: "Private" } } })
+      .toFormat(format)
+      .toBuffer();
+    expect((await sharp(bytes).metadata()).orientation).toBe(6);
+    const upload = await fetch(
+      server.url + images,
+      multipart(bytes, "application/octet-stream"),
+    );
+    expect(upload.status).toBe(201);
+    const { src } = await upload.json();
+    const saved = await fetch(server.url + src);
+    const info = await sharp(Buffer.from(await saved.arrayBuffer())).metadata();
+    expect(info).toMatchObject({ format: "webp", width: 18, height: 32 });
+    for (const key of ["orientation", "exif", "icc", "xmp", "iptc"] as const)
+      expect(info[key]).toBeUndefined();
+    const truncated = bytes.subarray(0, Math.floor(bytes.length / 2));
+    expect(
+      (await fetch(server.url + images, multipart(truncated))).status,
+    ).toBe(422);
+  },
+);
+
+async function prohibitedImages() {
+  const frames = Buffer.concat([Buffer.alloc(48), Buffer.alloc(48, 255)]);
+  const animated = await sharp(frames, {
+    raw: { width: 4, height: 8, channels: 3, pageHeight: 4 },
+  })
+    .webp({ delay: [100, 100] })
+    .toBuffer();
+  expect((await sharp(animated).metadata()).pages).toBe(2);
+  const sample = sharp({
+    create: { width: 4, height: 4, channels: 3, background: "blue" },
+  });
+  // Two 1x1 RGB frames (red, blue), each displayed for 100 ms.
+  const apng = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAABAAAAAQAAAAAAAAAAAAEACgAAWn8w0AAAAAxJREFUeJxj+M/AAAADAQEAyf6S7wAAABpmY1RMAAAAAQAAAAEAAAABAAAAAAAAAAAAAQAKAADBDNoEAAAAEGZkQVQAAAACeJxjYGD4DwABAwEAaL/t9AAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  return {
+    "animated WebP": animated,
+    APNG: apng,
+    GIF: await sample.gif().toBuffer(),
+    TIFF: await sample.tiff().toBuffer(),
+    SVG: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+    ),
+  };
+}
+
+test("rejects prohibited images before calling Sharp", async () => {
+  // Fixtures run in this process. Only the isolated server records calls.
+  const prohibited = await prohibitedImages();
+  server = await startReferenceServer(directory, { traceSharp: true });
+  const url = server.url + images;
+  const calls = async () =>
+    (await readFile(join(directory, "sharp.calls"))).length;
+  expect(await calls()).toBe(0);
+
+  async function accept(format: "jpeg" | "png" | "webp") {
+    const bytes = await sharp({
+      create: { width: 4, height: 4, channels: 3, background: "blue" },
+    })
+      .toFormat(format)
+      .toBuffer();
+    const before = await calls();
+    const response = await fetch(
+      url,
+      multipart(bytes, "application/octet-stream"),
+    );
+    expect(response.status, format).toBe(201);
+    expect(await calls(), format).toBe(before + 1);
+  }
+
+  // Bracket the rejections with real decodes to detect a disconnected spy.
+  await accept("jpeg");
+  for (const [format, bytes] of Object.entries(prohibited)) {
+    const before = await calls();
+    const response = await fetch(url, multipart(bytes, "image/jpeg"));
+    expect(response.status, format).toBe(415);
+    expect(await calls(), format).toBe(before);
+  }
+  await accept("png");
+  await accept("webp");
+  await server.stop();
+  expect(await calls()).toBe(3);
+});
+
+test("rejects unsupported, spoofed and animated input without leaking decoder errors", async () => {
+  server = await startReferenceServer(directory);
+  for (const bytes of Object.values(await prohibitedImages())) {
+    const result = await fetch(
+      server.url + images,
+      multipart(bytes, "image/jpeg"),
+    );
+    expect(result.status).toBe(415);
+    expect(await result.json()).toEqual({
+      code: "INVALID_INPUT",
+      field: "image",
+      message: "Usá JPEG, PNG o WebP estático.",
+    });
+  }
+  const spoof = await fetch(
+    server.url + images,
+    multipart(Buffer.from("ffd8ff00", "hex")),
+  );
+  expect(spoof.status).toBe(422);
+  expect(await spoof.json()).toMatchObject({
+    message: "La foto es inválida o supera 25 megapíxeles.",
+  });
+});

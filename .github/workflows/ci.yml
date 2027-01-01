@@ -11,14 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      - run: npm install --global --ignore-scripts --strict-peer-deps corepack@0.37.0
       - run: corepack enable
+      - run: node --version && corepack --version && pnpm --version
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @zircon-labs/catalog-reference exec node --input-type=module -e 'import sharp from "sharp"; console.log(sharp.versions.sharp)'
+      - run: pnpm --filter @zircon-labs/catalog-reference exec node --input-type=module -e 'import sharp from "sharp"; console.log(sharp.versions)'
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
+      - run: pnpm audit
+      - run: pnpm audit --prod
 
   catalog-package:
     if: github.event_name == 'pull_request'
@@ -31,7 +37,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      - run: npm install --global --ignore-scripts --strict-peer-deps corepack@0.37.0
       - run: corepack enable
+      - run: node --version && corepack --version && pnpm --version
       - run: pnpm install --frozen-lockfile
       - name: Verify playground and reference server before library build
         run: |
