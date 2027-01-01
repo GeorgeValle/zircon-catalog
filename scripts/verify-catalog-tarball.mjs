@@ -223,11 +223,14 @@ async function verifyReact(browser, version, typesVersion) {
         name: "foto.png",
         mimeType: "image/png",
         buffer: Buffer.from(
-          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2XsAAAAASUVORK5CYII=",
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWNgYPgPAAEDAQBdlO9aAAAAAElFTkSuQmCC",
           "base64",
         ),
       });
       await drawer.getByLabel("Texto alternativo").fill("Foto del consumidor");
+      await expect(
+        drawer.getByRole("img", { name: "Foto del consumidor" }),
+      ).toHaveJSProperty("naturalWidth", 1);
       await drawer
         .getByRole("button", { name: "Guardar", exact: true })
         .click();

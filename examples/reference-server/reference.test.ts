@@ -264,12 +264,11 @@ test("rejects unsupported, spoofed and animated input without leaking decoder er
   const sample = sharp({
     create: { width: 4, height: 4, channels: 3, background: "blue" },
   });
-  const png = await sample.png().toBuffer();
-  const apng = Buffer.concat([
-    png.subarray(0, 33),
-    Buffer.from("000000086163544c0000000200000000f38d9370", "hex"),
-    png.subarray(33),
-  ]);
+  // Two 1x1 RGB frames (red, blue), each displayed for 100 ms.
+  const apng = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAABAAAAAQAAAAAAAAAAAAEACgAAWn8w0AAAAAxJREFUeJxj+M/AAAADAQEAyf6S7wAAABpmY1RMAAAAAQAAAAEAAAABAAAAAAAAAAAAAQAKAADBDNoEAAAAEGZkQVQAAAACeJxjYGD4DwABAwEAaL/t9AAAAABJRU5ErkJggg==",
+    "base64",
+  );
   for (const bytes of [
     animated,
     apng,
